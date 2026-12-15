@@ -1,5 +1,6 @@
 package goldoffice.ui;
 
+import goldoffice.exception.InvalidAmountException;
 import goldoffice.model.BalanceType;
 import goldoffice.model.Direction;
 import goldoffice.model.Party;
@@ -19,18 +20,20 @@ public class TransactionFlows {
         this.input = input;
     }
 
-    // ---------- Add ----------
     public void add(Party party) {
         BalanceType type = askBalanceType();
         Direction direction = askDirection();
         BigDecimal amount = askAmount();
         String note = askNote();
 
-        service.addTransaction(party.getId(), type, direction, amount, note);
-        System.out.println("Transaction added.");
+        try {
+            service.addTransaction(party.getId(), type, direction, amount, note);
+            System.out.println("Transaction added.");
+        } catch (InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
-    // ---------- Edit ----------
     public void edit(Party party) {
         Transaction old = askTransaction(party, "Transaction ID to edit (0 to cancel): ");
 
@@ -39,11 +42,14 @@ public class TransactionFlows {
         BigDecimal amount = askAmount();
         String note = askNote();
 
-        service.editTransaction(party.getId(), old.getId(), type, direction, amount, note);
-        System.out.println("Transaction updated.");
+        try {
+            service.editTransaction(party.getId(), old.getId(), type, direction, amount, note);
+            System.out.println("Transaction updated.");
+        } catch (InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
-    // ---------- Delete ----------
     public void delete(Party party) {
         Transaction tx = askTransaction(party, "Transaction ID to delete (0 to cancel): ");
 
@@ -55,7 +61,6 @@ public class TransactionFlows {
         }
     }
 
-    // ---------- Helpers ----------
     private BalanceType askBalanceType() {
         int choice = input.readIntInRange("Type (1=GOLD, 2=MAKING, 0=cancel): ", 0, 2);
         if (choice == 0) {
@@ -84,7 +89,6 @@ public class TransactionFlows {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                // مش رقم، هنطبع الرسالة تحت
             }
             System.out.println("Invalid amount, try again.");
         }
