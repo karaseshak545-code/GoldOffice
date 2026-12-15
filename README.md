@@ -61,6 +61,58 @@ In NetBeans: **Run** with `F6`, **Test** with `Alt+F6`.
 
 ---
 
+## Quick Start
+
+```bash
+git clone <YOUR_GITHUB_REPO_URL>
+cd GoldOffice
+mvn clean test          # optional: 19 tests should pass
+mvn compile exec:java   # start the console app
+```
+
+There is **no login or user account**: GoldOffice is a single-user console app, so it opens straight on the main menu.
+
+---
+
+## Sample Data (try it without typing anything)
+
+The `sample-data/` folder contains ready-made CSV files. Copy them into `data/` **before** starting the app:
+
+```bash
+mkdir -p data
+cp sample-data/*.csv data/
+mvn compile exec:java
+```
+
+On Windows (PowerShell): `mkdir data; copy sample-data\*.csv data\`
+
+> `data/` is ignored by Git (it is your live data), while `sample-data/` is committed. To reset, delete `data/` and copy the samples again, or delete it for a blank office.
+
+### What the sample contains
+
+| # | Name | Role | GOLD (g) | MAKING |
+|---|---|---|---|---|
+| 1 | Khaled | Customer | 750.000 | 3000.00 |
+| 2 | Sami | Customer | -100.000 (overpaid) | 0.00 |
+| 3 | Omar | Customer | 0.000 | 150.00 |
+| 4 | Mahmoud | Supplier | -50.000 (overpaid) | 0.00 |
+| 5 | Hassan | Supplier | 500.000 | 0.00 |
+
+Open **Totals** and you should see:
+
+- `CUSTOMERS TOTAL` = **`650.000 / 3150.00`**
+- `SUPPLIERS TOTAL` = **`450.000 / 0.00`**
+
+Things to try:
+
+1. Open **Customers → Khaled** and add a transaction. It gets **ID `6`**, because his counter was saved at `6` (IDs `4` and `5` were used and deleted earlier).
+2. Edit a transaction: press Enter to keep a value; the ID and date stay the same.
+3. Add `0.0004` GOLD: it is rejected (rounds to zero).
+4. Type `0` at any prompt to cancel.
+5. Quit, start again, and confirm your changes were saved.
+
+---
+
 ## Project Structure
 
 ```
